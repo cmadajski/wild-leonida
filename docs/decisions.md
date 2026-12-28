@@ -1,0 +1,18 @@
+# Engineering log
+
+Follow the [Git workflow](../README.md#development-workflow): commit each completed unit of work, reference its commit when recording results here, and periodically push tested checkpoints to `origin/develop` on GitHub.
+
+## 2026-12-28 — bootstrap (`595ccd2`)
+
+- **M0:** checked the installed revision instead of assuming the handoff's 0.3.2 snapshot. The [capability log](capabilities.md) records the ABI comparison. Keep the Rust plugin separate from the director: a readiness callback is not enough to authorize a live encounter. Use the SDK entry macro and host logging only. No modifications to the runtime, live mods, saves or launcher settings.
+- **M0 verification:** the SDK CLI initially needed uncached build dependencies. After fetching, `cargo pengvin check -p wild-leonida` passed (including formatting, Clippy, mock-title test, release library and manifest validation). `nm -D --defined-only` confirmed `pengvin_mod_entry`. The mock drives readiness through loading and invokes shutdown on drop. `cargo pengvin install --mods "$PWD/target/playtest-mods"` staged a byte-identical package in the repo and reported it off. Real host lifecycle and frame timings remain [untested](playtest.md).
+- **M1 prototype:** one observation per simulated second. Gate on positive readiness/free roam and supported families, reject stale samples, penalize the last family/site, and reserve at most one plan. The simulator stages one fake resource per sample and rechecks eligibility and the deadline before each creation. Cleanup consumes the reservation and releases only its session-scoped IDs. Synthetic sites are not game coordinates.
+- **Offline verification:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --locked --offline --workspace` passed. For `--seed 42 --batch 1000` with the initial defaults, two rural-drive JSON reports compared byte-for-byte equal. These counts are for simulated sessions, not gameplay or engine leak tests.
+
+| Scenario | Reservations | Activations | Observations | Detected violations |
+|---|---:|---:|---|---:|
+| `rural-drive` | 3,765 | 3,700 | 1,886 discoveries, 1,116 patrols, 698 rival groups; peak 6 NPCs, 1 vehicle, 1 object (per-category maxima). | 0 |
+| `staging-failure` | 4,202 | 0 | 4,155 injected creation failures, 47 earlier invalidations. | 0 |
+| `no-sites` | 0 | 0 | No resources created. | 0 |
+
+**Next gate:** verify the probe in-game, then establish a manually surveyed site and a creation/release pair that returns a verifiable owned handle. The current host spawn event cannot establish that ownership. Do not connect the synchronous mock to the game: streaming, cancellation and cleanup need script-thread acknowledgments. Automatic free-roam detection, real snapshot replay, intensity decay and model experiments remain future work.

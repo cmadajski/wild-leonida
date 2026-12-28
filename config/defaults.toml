@@ -1,0 +1,23 @@
+# Simulator only. Distances are metres; times are simulated seconds.
+tick_secs = 2
+grace_secs = 90
+quiet_secs = 90
+interval_min_secs = 180
+interval_max_secs = 480
+staging_secs = 10
+lifetime_secs = 480
+departure_secs = 30
+min_distance_m = 80
+max_distance_m = 250
+
+# Relative weights per eligible site. Zero disables a family.
+[weights]
+roadside_discovery = 6
+hostile_patrol = 3
+rival_groups = 2
+no_event = 3
+
+[budget]
+npcs = 6
+vehicles = 2
+objects = 4

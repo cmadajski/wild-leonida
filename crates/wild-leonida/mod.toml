@@ -1,0 +1,8 @@
+name = "Wild Leonida"
+version = "0.1.0"
+author = "Wild Leonida contributors"
+description = "Development probe: logs player readiness without changing the world."
+library = "libwild_leonida.so"
+abi = "1.9"
+enabled = false
+network = false

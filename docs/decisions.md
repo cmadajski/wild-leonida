@@ -15,4 +15,10 @@ Follow the [Git workflow](../README.md#development-workflow): commit each comple
 | `staging-failure` | 4,202 | 0 | 4,155 injected creation failures, 47 earlier invalidations. | 0 |
 | `no-sites` | 0 | 0 | No resources created. | 0 |
 
-**Next gate:** verify the probe in-game, then establish a manually surveyed site and a creation/release pair that returns a verifiable owned handle. The current host spawn event cannot establish that ownership. Do not connect the synchronous mock to the game: streaming, cancellation and cleanup need script-thread acknowledgments. Automatic free-roam detection, real snapshot replay, intensity decay and model experiments remain future work.
+## 2026-12-28 — optional site survey (`e36b210`)
+
+Probe 0.1.1 uses the same pinned SDK's `pengvin-kit` wrappers. **Shift+F8** requests one script-thread measurement of player position, heading and ground height. No location polling or automatic retries. The local log records a candidate, not a spawn authorization.
+
+Workspace tests (13), formatting, strict Clippy and `cargo pengvin check -p wild-leonida` passed. The SDK mock covered an unchanged world, wrong key, loading, transition, death, vehicle, swimming and missing/non-finite data. The refreshed package in `target/playtest-mods/` matches the SDK build and starts disabled. No in-game verification yet.
+
+**Next gate:** run the [isolated playtest](playtest.md), then establish a manually surveyed site and a creation/release pair that returns a verifiable owned handle. The current host spawn event cannot establish that ownership. Do not connect the synchronous mock to the game: streaming, cancellation and cleanup need script-thread acknowledgments. Automatic free-roam detection, real snapshot replay, intensity decay and model experiments remain future work.

@@ -4,7 +4,7 @@ A single-player encounter director for PengVIn on Linux. **The native mod is a r
 
 | Component | What it does |
 | --- | --- |
-| `crates/wild-leonida` | Disabled-by-default native plugin. Logs initialization, readiness changes and shutdown. No spawns, save changes, network or model. |
+| `crates/wild-leonida` | Disabled-by-default native plugin. Logs initialization, readiness changes and shutdown. **Shift+F8** records a candidate site on demand. No spawns, save changes, network or model. |
 | `crates/director-core` | SDK-independent Rust rules, seeded selection, one reserved encounter at a time, staged creation and cleanup in a simulated world. |
 | `crates/director-sim` | Runs synthetic 30-minute drives and checks resource ownership, limits and lifecycle transitions. |
 
@@ -47,4 +47,4 @@ Periodically push completed commits to GitHub's `develop` branch with `git push 
 
 ## Licensing
 
-No project distribution license has been selected. The mod includes the [MIT notice](crates/wild-leonida/LICENSE-pengvin-mod) for the PengVIn interface.
+No project distribution license has been selected. The mod includes the [MIT notice](crates/wild-leonida/LICENSE-pengvin-mod) for `pengvin-mod` and `pengvin-kit`. See the [plugin README](crates/wild-leonida/README.md) for SDK data attribution.

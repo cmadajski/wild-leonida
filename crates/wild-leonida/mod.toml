@@ -1,7 +1,7 @@
 name = "Wild Leonida"
-version = "0.1.0"
+version = "0.1.1"
 author = "Wild Leonida contributors"
-description = "Development probe: logs player readiness without changing the world."
+description = "Development probe: log readiness and survey a roadside site with Shift+F8."
 library = "libwild_leonida.so"
 abi = "1.9"
 enabled = false

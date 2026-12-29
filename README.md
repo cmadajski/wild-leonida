@@ -23,7 +23,17 @@ A single run includes a timestamped trace. Batches use consecutive seeds (defaul
 
 Copy [config/defaults.toml](config/defaults.toml) and pass `--config path/to/copy.toml` to tune pacing, resource caps and relative weights. Zero both hostile weights for peaceful drives. The 180–480 s target is between **selection attempts**, not guaranteed activation spacing: staging, unsafe periods and a weighted no-event outcome affect the actual gaps. These settings don't control the plugin.
 
-## Build the probe
+## Playtest the probe
+
+With the title closed, run this from a desktop terminal on the [tested PengVIn installation](docs/capabilities.md):
+
+```sh
+python3 scripts/playtest.py --run
+```
+
+The runner builds the plugin, backs up the selected profile's saves, launches on disposable copies, checks the logs and handles a second disabled launch. No launcher changes are needed. See the [manual steps](docs/playtest.md) for what to do in the first window. Omit `--run` to prepare and check both launch plans without opening the game.
+
+## Build the probe separately
 
 For Linux x86-64, targeting PengVIn 0.3.3 / ABI 1.9. Install the pinned SDK command locally once (repeat after `cargo clean`):
 
@@ -35,7 +45,7 @@ export PATH="$PWD/target/tools/bin:$PATH"
 cargo pengvin check -p wild-leonida
 ```
 
-This builds and checks `target/pengvin/wild-leonida/` without installing it into PengVIn. Follow the [isolated playtest checklist](docs/playtest.md) for installation, verification and removal. **In-game load and shutdown are still unverified.**
+This builds and checks `target/pengvin/wild-leonida/` without installing it into PengVIn. The compiled library passed PengVIn's offline loader check. **In-game load and shutdown are still unverified.**
 
 See the [capability matrix](docs/capabilities.md) and [engineering log](docs/decisions.md) for the exact revisions, offline results and next integration gate.
 

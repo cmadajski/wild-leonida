@@ -1,19 +1,40 @@
-# M0: first in-game check (pending)
+# First in-game check
 
-Use a separate single-player test profile, back up your saves and use a spare save. By default the probe reads only host metadata and callback flags. The optional survey reads the player's in-game location on request. It never places an entity or enables the director.
+**Status:** offline loader passed; interactive verification pending. This is a read-only probe, not a live encounter.
 
-1. With the game closed, note the current Launcher → Mods folder. Build as in the [README](../README.md). From the repo root, stage the disabled package in a dedicated folder, **not** the usual mods folder:
+## What you need to do
 
-   ```sh
-   export PATH="$PWD/target/tools/bin:$PATH"
-   mkdir -p target/playtest-mods
-   cargo pengvin install -p wild-leonida --mods "$PWD/target/playtest-mods"
-   ```
+Close any running title. From the repository root in your desktop session, run:
 
-2. In Launcher → Mods select that `target/playtest-mods` folder. Check that Wild Leonida is the only mod and starts off. Enable it and start a normal session (not a benchmark).
-3. Load the spare save, enter free roam and pause/resume. **Optional site survey (0.1.1):** stand on foot on an open, level roadside shoulder away from traffic and face along the road. Press **Shift+F8** once. Expect a brief confirmation or a reason for skipping. The binding is under Pause → Settings → PengVIn → Mods → Survey roadside site. No encounter should start.
-4. Exit normally. Look in `target/playtest-mods/.pengvin/logs/wild-leonida.log` for `initialized: observation only`, a `tick` with `player_ready=true script_thread=true`, then `shutdown`. Readiness changes are throttled to one log per two seconds. Initial `false` may never appear, and pausing need not change this flag. If requested, look for `survey candidate` (position and ground height in metres, heading in radians) or `survey skipped` with a reason.
-5. Disable it in Launcher → Mods, restart and confirm the probe no longer starts. Toggles take effect **next launch**, not by hot unload. If it refuses to load, check the launcher's reason and `.last-load` in the test folder if present.
-6. With the game closed, restore the original Mods folder. To uninstall, remove only `target/playtest-mods/wild-leonida/` and optionally this probe's log. Do not remove shared `.pengvin` files or saves. Restore the folder before `cargo clean`, which removes `target/`.
+```sh
+python3 scripts/playtest.py --run
+```
 
-Please report the runtime version, those three log lines (or what's missing), the optional survey line, and any unexpected behavior, including after disabling. No save files or full logs needed. This check is not evidence of safe placement or mission detection.
+1. In the first window, load a save and enter single-player free roam. Pause and resume. Check that travel and controls feel normal.
+2. **Optional roadside survey:** stand on foot on a level shoulder away from traffic, facing along the road. Press **Shift+F8** once. Expect a brief confirmation or a reason for skipping, **not** a spawn.
+3. Exit normally through **Exit Game**. Leave the terminal running. A second, muted launch checks that the probe stays disabled and closes itself after 120 presented frames. Don't interact with that window.
+
+Tell the developer whether you saw anything unexpected and whether you tried the survey. The script checks the logs itself. If it stops, give the error or the printed session path. Don't send backup files or entire run logs.
+
+## What the runner handles
+
+- Checks the pinned PengVIn build, runs workspace tests and `cargo pengvin check`, and verifies the package defaults to disabled with networking off. It installs the pinned CLI in `target/tools` if missing. The first dependency fetch may need network access.
+- Uses `pengvin run --dry-run --json` to discover the launcher's selected profile and saves. With the normal run lock held, copies the config and saves to a private backup. A running title, missing saves or linked files stop preparation.
+- Creates fresh copies of the backup for each launch, with **only Wild Leonida** in a new mods folder. Uses `--config`, `--profile`, `--set` and a private `XDG_STATE_HOME`. Checks the resolved paths before starting. No launcher folder switch or manual restore is needed. Test progress is discarded. Normal installed drivers and shader caches are still used.
+- Confirms a successful enabled run, the host's `.last-load` entry, initialization, a player-ready script-thread tick and orderly shutdown. Collects survey lines if present. Readiness is not proof of free roam. There is no requirement for a `false` tick during pause.
+- Checks that the disabled run reached its frame limit without a mod load record, native mod load or probe log. Only this control uses the runtime's early exit; it cannot prove clean mod shutdown.
+- Removes disposable test files, including the test installation. Backups and evidence stay **outside Git** in `${XDG_STATE_HOME:-$HOME/.local/state}/wild-leonida/playtests/<session>/`. The terminal prints the location. Successful checks write `report.json`; the `enabled/` and `disabled/` folders hold diagnostic evidence. Keep `backup/` private. Each invocation creates a separate folder; remove only unwanted playtest sessions after reviewing them.
+
+## Checks without opening the game
+
+Requires Linux, Python 3.11+, Rust/Cargo, a configured PengVIn 0.3.3 installation matching [the tested revision](capabilities.md) and an existing save folder. The tool refuses other builds pending review.
+
+```sh
+python3 scripts/playtest.py         # build, back up, and dry-run both isolated plans
+python3 scripts/playtest.py --host  # also load the actual .so with the host's offline loader
+python3 -m unittest discover -s scripts  # runner tests with temporary fixtures only
+```
+
+`--host` builds a local helper against the installed `current/source` with that source's Rust toolchain and cached Cargo dependencies, without downloading anything for the helper. Its first build can use about 4 GiB under `target/playtest-host`. The loader uses a **synthetic ready tick**, not a running game. The helper is optional and not part of `--run` or the mod package.
+
+If you previously switched the Launcher → Mods folder manually to `target/playtest-mods/`, restore your usual selection once before using the runner or cleaning the build. The runner does not edit or remove that older folder.

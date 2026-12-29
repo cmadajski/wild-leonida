@@ -9,6 +9,12 @@
 - Rust/Cargo 1.98.1 (also installed: 1.100.1), rustfmt, Clippy, Git 2.56.1. `cargo-pengvin` was not on PATH. Built SDK S's CLI 0.1.0 locally; inspected `new`, `check`, `build`, `install` and `native` help. `guide` contains S's docs. No global install needed.
 - Loopback Ollama 0.33.3 listed `qwen3.5:4b` (`2a654d98e6fb`). No inference requested. S `docs/services.md` describes isolated networking and explicit network permission; leave the plugin offline.
 
+## Playtest automation (2026-12-29)
+
+- **Verified offline:** `scripts/playtest.py --host` (commit `0866860`) built against H's `crates/pengvin-runtime`. `mods::load_offline` loaded the checked package with `HostServices::noop()`, dispatched a synthetic ready tick and shut down cleanly. With the override off, the active mod list was empty and no probe log was created. This loader does not write `.last-load` or map a live title.
+- **Verified dry-run:** H's `run --dry-run --json` resolved the copied config/profile, `paths.saves`, `paths.logs`, `title.mods` and the disabled run's `dev.present_limit` and `audio.mute` overrides. No launcher profile edit required. H `apps/pengvin/src/run/{mod,session,lock}.rs` defines settings, launch records and the exclusive run lock.
+- **Source only:** H `crates/pengvin-runtime/src/mods/{mod,last_load}.rs` appends per-mod logs; an empty load order bypasses `.last-load`. Use fresh directories per launch. H `crates/pengvin-gpu/src/d3d12x/backend.rs::stop_at_present_limit` exits immediately; use only on the disabled control. The enabled run must take the normal `finish_play` shutdown path in H `apps/pengvin/src/title.rs`.
+
 ## Capability matrix
 
 **Verified in-game: none for this project.** Present = present in SDK/source but untested in-game; unknown = unavailable or not yet established. Source references use H/S above. Native names from S's `cargo pengvin native` catalog are leads, **not** verified signatures.

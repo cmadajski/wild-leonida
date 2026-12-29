@@ -21,4 +21,10 @@ Probe 0.1.1 uses the same pinned SDK's `pengvin-kit` wrappers. **Shift+F8** requ
 
 Workspace tests (13), formatting, strict Clippy and `cargo pengvin check -p wild-leonida` passed. The SDK mock covered an unchanged world, wrong key, loading, transition, death, vehicle, swimming and missing/non-finite data. The refreshed package in `target/playtest-mods/` matches the SDK build and starts disabled. No in-game verification yet.
 
+## 2026-12-29 — isolated playtest runner (`0866860`)
+
+- Replaced manual mod-folder switching with verified per-run overrides. Fresh private copies of the selected config and saves keep progression separate. New log directories prevent stale success signals. The bounded, muted second launch tests only that disabling suppresses loading.
+- `python3 scripts/playtest.py --host` passed both plans and loaded the release `.so` using the installed revision's offline loader. Observed initialization, synthetic `player_ready=true script_thread=true`, shutdown, and no active mods or probe log in the disabled control. Compared the backup to the original config and saves: identical. No game launched.
+- 13 Rust tests, 5 Python runner tests, strict workspace Clippy, formatting and SDK checks passed. The Python tests simulate game launches, including ignored overrides and missing/invalid evidence. Real launch records, the disabled frame limit and manual observations are not yet verified.
+
 **Next gate:** run the [isolated playtest](playtest.md), then establish a manually surveyed site and a creation/release pair that returns a verifiable owned handle. The current host spawn event cannot establish that ownership. Do not connect the synchronous mock to the game: streaming, cancellation and cleanup need script-thread acknowledgments. Automatic free-roam detection, real snapshot replay, intensity decay and model experiments remain future work.
